@@ -267,39 +267,39 @@ st.divider()
 # 9. SECTOR RANKING CHART
 # =====================================
 
-st.subheader("Sector Relative Strength Ranking")
+# st.subheader("Sector Relative Strength Ranking")
 
-df["Status"] = df["Strength %"].apply(
-    lambda x: "Above Average" if x >= 0
-    else "Below Average"
-)
+# df["Status"] = df["Strength %"].apply(
+#     lambda x: "Above Average" if x >= 0
+#     else "Below Average"
+# )
 
-fig = px.bar(
-    df.sort_values("Strength %"),
-    x="Strength %",
-    y="Sector",
-    color="Status",
-    orientation="h",
-    text="Strength %",
-    color_discrete_map={
-        "Above Average": "#2196F3",
-        "Below Average": "#E67E22"
-    }
-)
+# fig = px.bar(
+#     df.sort_values("Strength %"),
+#     x="Strength %",
+#     y="Sector",
+#     color="Status",
+#     orientation="h",
+#     text="Strength %",
+#     color_discrete_map={
+#         "Above Average": "#2196F3",
+#         "Below Average": "#E67E22"
+#     }
+# )
 
-fig.update_traces(texttemplate="%{text:.2f}")
+# fig.update_traces(texttemplate="%{text:.2f}")
 
-fig.add_vline(
-    x=0,
-    line_dash="dash"
-)
+# fig.add_vline(
+#     x=0,
+#     line_dash="dash"
+# )
 
-fig.update_layout(height=750)
+# fig.update_layout(height=750)
 
-st.plotly_chart(
-    fig,
-    use_container_width=True
-)
+# st.plotly_chart(
+#     fig,
+#     use_container_width=True
+# )
 
 
 # =====================================
