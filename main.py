@@ -3,6 +3,7 @@ import streamlit as st
 import pandas as pd
 import requests
 import json
+import plotly.express as px
 from datetime import date
 
 # =====================================
@@ -15,9 +16,12 @@ st.set_page_config(
 )
 
 st.title("NSE SECTOR HIERARCHY")
-st.caption("Sector Relative Strength vs NIFTY 50 | 200 Week Average")
+st.caption("Sector Relative Strength vs NIFTY 50 | 200 days Average")
 
-START_DATE = "01-Jan-2017"
+# START_DATE = "01-Jan-2017"
+START_DATE = (date.today().replace(year=date.today().year - 1)).strftime("%d-%b-%Y")
+
+# START_DATE = "13-Mar-2026"
 END_DATE = date.today().strftime("%d-%b-%Y")
 
 API_URL = (
@@ -167,7 +171,13 @@ except Exception as e:
 # 5. DAILY TO WEEKLY
 # =====================================
 
-nifty_weekly = nifty.resample("W-FRI").last().dropna()
+# nifty_weekly = nifty.resample("W-FRI").last().dropna()
+
+# Option 1: Keep only actual trading days (Recommended)
+nifty_daily = nifty.dropna()
+
+# Option 2: Resample to all calendar days ('D') and forward-fill weekend/holiday prices
+nifty_daily_all = nifty.resample("D").last().ffill().dropna()
 
 
 # =====================================
@@ -180,7 +190,7 @@ history = {}
 for sector, prices in sector_data.items():
 
     sector_weekly = (
-        prices.resample("W-FRI")
+        prices.resample("D")
         .last()
         .dropna()
     )
@@ -188,7 +198,8 @@ for sector, prices in sector_data.items():
     data = pd.concat(
         [
             sector_weekly.rename("Sector"),
-            nifty_weekly.rename("Nifty")
+            # nifty_weekly.rename("Nifty")
+            nifty_daily_all.rename("Nifty")
         ],
         axis=1
     ).dropna()
@@ -252,8 +263,8 @@ negative = (df["Strength %"] < 0).sum()
 c1, c2, c3, c4 = st.columns(4)
 
 c1.metric("Total Sectors", len(df))
-c2.metric("Above 200W SMA", positive)
-c3.metric("Below 200W SMA", negative)
+c2.metric("Above 200D SMA", positive)
+c3.metric("Below 200D SMA", negative)
 c4.metric(
     "Strongest Sector",
     df.iloc[0]["Sector"]
@@ -266,39 +277,39 @@ st.divider()
 # 9. SECTOR RANKING CHART
 # =====================================
 
-# st.subheader("Sector Relative Strength Ranking")
+st.subheader("Sector Relative Strength Ranking")
 
-# df["Status"] = df["Strength %"].apply(
-#     lambda x: "Above Average" if x >= 0
-#     else "Below Average"
-# )
+df["Status"] = df["Strength %"].apply(
+    lambda x: "Above Average" if x >= 0
+    else "Below Average"
+)
 
-# fig = px.bar(
-#     df.sort_values("Strength %"),
-#     x="Strength %",
-#     y="Sector",
-#     color="Status",
-#     orientation="h",
-#     text="Strength %",
-#     color_discrete_map={
-#         "Above Average": "#2196F3",
-#         "Below Average": "#E67E22"
-#     }
-# )
+fig = px.bar(
+    df.sort_values("Strength %"),
+    x="Strength %",
+    y="Sector",
+    color="Status",
+    orientation="h",
+    text="Strength %",
+    color_discrete_map={
+        "Above Average": "#2196F3",
+        "Below Average": "#E67E22"
+    }
+)
 
-# fig.update_traces(texttemplate="%{text:.2f}")
+fig.update_traces(texttemplate="%{text:.2f}")
 
-# fig.add_vline(
-#     x=0,
-#     line_dash="dash"
-# )
+fig.add_vline(
+    x=0,
+    line_dash="dash"
+)
 
-# fig.update_layout(height=750)
+fig.update_layout(height=750)
 
-# st.plotly_chart(
-#     fig,
-#     use_container_width=True
-# )
+st.plotly_chart(
+    fig,
+    use_container_width=True
+)
 
 
 # =====================================
@@ -313,15 +324,6 @@ display_df["Date"] = (
     display_df["Date"].dt.strftime("%Y-%m-%d")
 )
 
-# st.dataframe(
-#     display_df.style.format({
-#         "Ratio": "{:.6f}",
-#         "SMA_200": "{:.6f}",
-#         "Strength %": "{:+.2f}%"
-#     }),
-#     use_container_width=True,
-#     hide_index=True
-# )
 
 st.dataframe(
     display_df,
@@ -347,7 +349,7 @@ st.dataframe(
 # fig2 = px.line(
 #     selected_data,
 #     y=["Ratio", "SMA_200"],
-#     title=f"{selected} Ratio vs 200 Week SMA"
+#     title=f"{selected} Ratio vs 200 days SMA"
 # )
 
 # fig2.update_layout(height=450)
@@ -358,9 +360,9 @@ st.dataframe(
 # )
 
 
-# =====================================
-# 12. CSV DOWNLOAD
-# =====================================
+# # =====================================
+# # 12. CSV DOWNLOAD
+# # =====================================
 
 csv = df.to_csv(index=False).encode("utf-8")
 
@@ -384,6 +386,6 @@ if errors:
             st.warning(error)
 
 st.caption(
-    "NSE Historical Data | Weekly Close | "
-    "Sector/NIFTY 50 Ratio | 200 Week SMA"
+    "NSE Historical Data | Daily Close | "
+    "Sector/NIFTY 50 Ratio | 200 Days SMA"
 )
