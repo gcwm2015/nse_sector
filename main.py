@@ -334,29 +334,29 @@ st.dataframe(
 # 11. INDIVIDUAL SECTOR CHART
 # =====================================
 
-st.divider()
+# st.divider()
 
-st.subheader("Individual Sector Analysis")
+# st.subheader("Individual Sector Analysis")
 
-selected = st.selectbox(
-    "Select Sector",
-    list(history.keys())
-)
+# selected = st.selectbox(
+#     "Select Sector",
+#     list(history.keys())
+# )
 
-selected_data = history[selected]
+# selected_data = history[selected]
 
-fig2 = px.line(
-    selected_data,
-    y=["Ratio", "SMA_200"],
-    title=f"{selected} Ratio vs 200 Week SMA"
-)
+# fig2 = px.line(
+#     selected_data,
+#     y=["Ratio", "SMA_200"],
+#     title=f"{selected} Ratio vs 200 Week SMA"
+# )
 
-fig2.update_layout(height=450)
+# fig2.update_layout(height=450)
 
-st.plotly_chart(
-    fig2,
-    use_container_width=True
-)
+# st.plotly_chart(
+#     fig2,
+#     use_container_width=True
+# )
 
 
 # =====================================
