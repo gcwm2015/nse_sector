@@ -3,7 +3,6 @@ import streamlit as st
 import pandas as pd
 import requests
 import json
-import plotly.express as px
 from datetime import date
 
 # =====================================
